@@ -3,12 +3,15 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { navGroups, sections } from "@/lib/site";
+import { useSession } from "@/lib/account";
 import { Button } from "@/components/ui/button";
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const session = useSession();
   const menuButton = useRef<HTMLButtonElement>(null);
+  const accountLabel = session ? session.name : "ورود / ثبت‌نام";
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (!open) return;
@@ -60,8 +63,8 @@ export function Header() {
         </nav>
         <div className="flex shrink-0 items-center gap-2">
           <Button asChild className="hidden h-auto rounded-lg bg-gold-gradient px-5 py-2 text-sm font-bold text-primary-foreground transition-transform hover:-translate-y-0.5 sm:inline-flex">
-          <Link to="/auth">
-            ورود / ثبت‌نام
+          <Link to="/auth" className="max-w-40 truncate">
+            {accountLabel}
           </Link>
           </Button>
           <Button ref={menuButton} variant="ghost" size="icon" aria-label={open ? "بستن منو" : "منو"} aria-expanded={open} aria-controls="mobile-navigation" className="h-11 w-11 shrink-0 rounded-md lg:hidden" onClick={() => setOpen(!open)}>
@@ -79,7 +82,7 @@ export function Header() {
               </Link>
             ))}
             <Link to="/about" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-md p-2 hover:bg-accent">درباره آکادمی</Link>
-            <Button asChild className="mt-2 h-auto min-h-11 rounded-lg bg-gold-gradient p-2 text-center font-bold text-primary-foreground"><Link to="/auth" onClick={() => setOpen(false)}>ورود / ثبت‌نام</Link></Button>
+            <Button asChild className="mt-2 h-auto min-h-11 rounded-lg bg-gold-gradient p-2 text-center font-bold text-primary-foreground"><Link to="/auth" onClick={() => setOpen(false)}>{accountLabel}</Link></Button>
           </div>
         </nav>
       )}

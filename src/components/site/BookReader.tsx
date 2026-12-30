@@ -94,12 +94,17 @@ export function BookReader({ bookId }: { bookId: string }) {
 
   useEffect(() => {
     const stage = stageRef.current;
+    const frame = frameRef.current;
     if (!stage) return;
-    const observer = new ResizeObserver(() =>
-      setStageSize({ w: stage.clientWidth, h: stage.clientHeight }),
-    );
+    const updateSize = () => {
+      const w = frame?.clientWidth || stage.clientWidth;
+      const h = stage.clientHeight;
+      setStageSize((current) => (current.w === w && current.h === h ? current : { w, h }));
+    };
+    const observer = new ResizeObserver(updateSize);
     observer.observe(stage);
-    setStageSize({ w: stage.clientWidth, h: stage.clientHeight });
+    if (frame) observer.observe(frame);
+    updateSize();
     return () => observer.disconnect();
   }, []);
 
@@ -177,7 +182,8 @@ export function BookReader({ bookId }: { bookId: string }) {
     const pdf = pdfRef.current;
     const canvas = canvasRef.current;
     const stage = stageRef.current;
-    if (status !== "ready" || !pdf || !canvas || !stage || stageSize.w <= 0) return;
+    const frame = frameRef.current;
+    if (status !== "ready" || !pdf || !canvas || !stage || !frame || stageSize.w <= 0) return;
     const context = canvas.getContext("2d");
     if (!context) return;
 
@@ -191,8 +197,8 @@ export function BookReader({ bookId }: { bookId: string }) {
           return;
         }
         const base = pdfPage.getViewport({ scale: 1 });
-        const availW = Math.max(stage.clientWidth, 1);
-        const availH = Math.max(stage.clientHeight, 1);
+        const availW = Math.max(expanded ? stage.clientWidth : frame.clientWidth, 1);
+        const availH = Math.max(expanded ? stage.clientHeight : frame.clientHeight, 1);
         const fit = expanded
           ? Math.min(availW / base.width, availH / base.height)
           : availW / base.width;
@@ -321,7 +327,9 @@ export function BookReader({ bookId }: { bookId: string }) {
       if (rendered) pendingFocusRef.current = null;
       return;
     }
-    if (frame && zoom <= 1.01) frame.scrollLeft = 0;
+    if (frame && zoom <= 1.01) {
+      frame.scrollLeft = 0;
+    }
   }, [renderTick, status, zoom, page]);
 
   useEffect(() => {

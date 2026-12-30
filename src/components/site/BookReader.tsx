@@ -615,7 +615,7 @@ export function BookReader({ bookId }: { bookId: string }) {
             <>
               <button
                 type="button"
-                className={`${pageArrow} right-3`}
+                className={`${pageArrow} book-page-arrow right-3`}
                 style={{ top: expanded ? "50%" : "var(--page-arrow-top, 50%)" }}
                 aria-label={t("reader.prev")}
                 disabled={page <= 1}
@@ -625,7 +625,7 @@ export function BookReader({ bookId }: { bookId: string }) {
               </button>
               <button
                 type="button"
-                className={`${pageArrow} left-3`}
+                className={`${pageArrow} book-page-arrow left-3`}
                 style={{ top: expanded ? "50%" : "var(--page-arrow-top, 50%)" }}
                 aria-label={t("reader.next")}
                 disabled={page >= pageCount}

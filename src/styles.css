@@ -133,6 +133,9 @@
 .book-frame.is-zoomed {
   touch-action: pan-x pan-y;
 }
+.book-frame.is-zoomed .book-page-arrow {
+  display: none;
+}
 .book-frame.is-pinching {
   touch-action: none;
 }

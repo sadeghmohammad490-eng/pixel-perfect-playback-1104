@@ -60,4 +60,4 @@ export function subscribeLocale(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-export const localeBootScript = `(function(){try{var k=${JSON.stringify(LOCALE_STORAGE_KEY)};var l=localStorage.getItem(k);if(l!=="fa"&&l!=="de"){var m=document.cookie.match(/(?:^|; )${LOCALE_COOKIE}=([^;]*)/);l=m?decodeURIComponent(m[1]):"fa";}if(l==="de"){document.documentElement.lang="de";document.documentElement.dir="ltr";document.documentElement.dataset.locale="de";}}catch(e){}})();`;
+export const localeBootScript = `(function(){try{var k=${JSON.stringify(LOCALE_STORAGE_KEY)};var l=localStorage.getItem(k);if(l!=="fa"&&l!=="de"&&l!=="en"){var m=document.cookie.match(/(?:^|; )${LOCALE_COOKIE}=([^;]*)/);l=m?decodeURIComponent(m[1]):"fa";}if(l==="de"||l==="en"){document.documentElement.lang=l;document.documentElement.dir="ltr";document.documentElement.dataset.locale=l;}}catch(e){}})();`;

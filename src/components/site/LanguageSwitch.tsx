@@ -15,7 +15,7 @@ export function LanguageSwitch() {
           type="button"
           aria-pressed={locale === item}
           onClick={() => setLocale(item)}
-          className={`min-h-9 rounded-md px-2.5 text-xs font-bold sm:text-sm ${locale === item ? "bg-gold-gradient text-primary-foreground" : "text-muted-foreground hover:text-primary"}`}
+          className={`min-h-9 rounded-md px-2 text-xs font-bold sm:px-2.5 sm:text-sm ${locale === item ? "bg-gold-gradient text-primary-foreground" : "text-muted-foreground hover:text-primary"}`}
         >
           {t(`lang.${item}`)}
         </button>

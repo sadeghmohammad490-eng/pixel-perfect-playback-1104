@@ -24,7 +24,7 @@ export function Header() {
         menuButton.current?.focus();
       }
     };
-    const desktop = window.matchMedia("(min-width: 1024px)");
+    const desktop = window.matchMedia("(min-width: 1536px)");
     const closeOnDesktop = () => {
       if (desktop.matches) setOpen(false);
     };
@@ -37,11 +37,14 @@ export function Header() {
   }, [open]);
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/85 backdrop-blur">
-      <div className="mx-auto grid h-18 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 lg:flex lg:justify-between">
-        <Link to="/" className="flex h-18 min-w-0 items-center" aria-label={t("brand.home")}>
-          <Logo className="block h-18 w-auto max-w-full" />
+      <div className="mx-auto flex min-h-14 w-full max-w-[90rem] items-center justify-between gap-2 px-3 py-1 sm:min-h-16 sm:gap-3 sm:px-4 2xl:min-h-18">
+        <Link to="/" className="flex shrink-0 items-center" aria-label={t("brand.home")}>
+          <Logo className="block h-12 w-auto max-w-none object-contain sm:h-14 2xl:h-18" />
         </Link>
-        <nav aria-label={t("nav.main")} className="hidden items-center gap-0.5 lg:flex">
+        <nav
+          aria-label={t("nav.main")}
+          className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 2xl:flex"
+        >
           <NavLink to="/">{t("nav.home")}</NavLink>
           {navGroups.map((g) => (
             <div key={g.labelKey} className="group relative">
@@ -77,9 +80,9 @@ export function Header() {
           <LanguageSwitch />
           <Button
             asChild
-            className="hidden h-auto rounded-lg bg-gold-gradient px-5 py-2 text-sm font-bold text-primary-foreground transition-transform hover:-translate-y-0.5 sm:inline-flex"
+            className="hidden h-auto max-w-44 rounded-lg bg-gold-gradient px-4 py-2 text-sm font-bold text-primary-foreground transition-transform hover:-translate-y-0.5 sm:inline-flex 2xl:px-5"
           >
-            <Link to="/auth" className="max-w-40 truncate">
+            <Link to="/auth" className="truncate">
               {accountLabel}
             </Link>
           </Button>
@@ -90,7 +93,7 @@ export function Header() {
             aria-label={open ? t("nav.closeMenu") : t("nav.menu")}
             aria-expanded={open}
             aria-controls="mobile-navigation"
-            className="h-11 w-11 shrink-0 rounded-md lg:hidden"
+            className="h-11 w-11 shrink-0 rounded-md 2xl:hidden"
             onClick={() => setOpen(!open)}
           >
             {open ? <X /> : <Menu />}
@@ -101,7 +104,7 @@ export function Header() {
         <nav
           id="mobile-navigation"
           aria-label={t("nav.mobile")}
-          className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-t border-border bg-surface px-4 py-4 lg:hidden"
+          className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-border bg-surface px-4 py-4 sm:max-h-[calc(100dvh-4rem)] 2xl:hidden"
         >
           <div className="grid gap-1">
             <Link

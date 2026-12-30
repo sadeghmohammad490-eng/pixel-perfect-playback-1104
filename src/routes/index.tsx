@@ -75,7 +75,7 @@ function Index() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 pb-4 pt-12 lg:pt-16">
-        <div className="grid grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {homeCards.map((card) => (
             <Link
               key={card.to}

@@ -28,8 +28,8 @@ export const Route = createFileRoute("/api/library/$bookId")({
         if (!key) return new Response("Not found", { status: 404 });
 
         const bucket = bookBucket(request);
-        if (!bucket) return new Response("Not found", { status: 404 });
-        return readFromBucket(bucket, key, request);
+        if (bucket) return readFromBucket(bucket, key, request);
+        return readLocalBook(params.bookId, request);
       },
     },
   },
@@ -38,6 +38,43 @@ export const Route = createFileRoute("/api/library/$bookId")({
 function isReaderRequest(request: Request) {
   if (request.headers.get("sec-fetch-dest") === "document") return false;
   return request.headers.get(READER_HEADER) === "1";
+}
+
+async function readLocalBook(id: string, request: Request) {
+  if (!/^[a-z0-9-]+$/.test(id)) return new Response("Not found", { status: 404 });
+  try {
+    const fs = await import("node:fs/promises");
+    const path = await import("node:path");
+    const filePath = path.join(process.cwd(), "src", "server", "book-files", `${id}.pdf`);
+    const data = await fs.readFile(filePath);
+    return bytesResponse(data, request);
+  } catch {
+    return new Response("Not found", { status: 404 });
+  }
+}
+
+function bytesResponse(data: Uint8Array, request: Request) {
+  const total = data.byteLength;
+  const rangeHeader = request.headers.get("range");
+  if (!rangeHeader) {
+    return new Response(copyBytes(data), { status: 200, headers: responseHeaders(total) });
+  }
+  const parsed = parseRange(rangeHeader, total);
+  if (!parsed) {
+    const headers = responseHeaders(total);
+    headers.set("content-range", `bytes */${total}`);
+    return new Response(null, { status: 416, headers });
+  }
+  const slice = data.slice(parsed.start, parsed.end + 1);
+  const headers = responseHeaders(slice.byteLength);
+  headers.set("content-range", `bytes ${parsed.start}-${parsed.end}/${total}`);
+  return new Response(copyBytes(slice), { status: 206, headers });
+}
+
+function copyBytes(data: Uint8Array) {
+  const copy = new Uint8Array(data.byteLength);
+  copy.set(data);
+  return copy.buffer;
 }
 
 function bookBucket(request: Request): BookBucket | null {

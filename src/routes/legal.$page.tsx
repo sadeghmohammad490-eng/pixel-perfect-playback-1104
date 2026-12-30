@@ -1,47 +1,78 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PageHeader, Container, IntegrationNote } from "@/components/site/Page";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
+import { useLocalizedHead } from "@/lib/i18n/useLocalizedHead";
+import type { MessageKey } from "@/lib/i18n/messages";
 
-const pages: Record<string, { title: string; body: string; extra?: string[] }> = {
-  impressum: { title: "Impressum", body: "اطلاعات قانونی ارائه‌دهنده خدمات (نام، نشانی، اطلاعات تماس و در صورت وجود شماره ثبت و شناسه مالیاتی) طبق § 5 DDG پس از دریافت اطلاعات واقعی تکمیل می‌شود." },
-  datenschutz: { title: "Datenschutzerklärung", body: "این سیاست حریم خصوصی مطابق GDPR / DSGVO توضیح خواهد داد چه داده‌هایی جمع‌آوری، به چه منظوری پردازش و چه مدت نگهداری می‌شوند، و کاربران چه حقوقی دارند." },
+const pages = {
+  impressum: { title: "Impressum", bodyKey: "legal.impressum" },
+  datenschutz: { title: "Datenschutzerklärung", bodyKey: "legal.datenschutz" },
   terms: {
-    title: "قوانین و مقررات",
-    body: "شرایط استفاده از وب‌سایت، خرید دوره‌ها، دسترسی به محتوا و مسئولیت‌ها پس از بازبینی حقوقی در این صفحه منتشر می‌شود.",
-    extra: [
-      "کلیه حقوق مادی و معنوی این وب‌سایت، شامل تمامی مطالب، مقالات، کتاب‌ها، تصاویر، ویدئوها، دوره‌های آموزشی و سایر محتوای منتشرشده، متعلق به آکادمی خطیر تریدر است. هرگونه کپی‌برداری، تکثیر، بازنشر، توزیع، اقتباس و بهره‌برداری تجاری یا غیرتجاری از محتوای اختصاصی این وب‌سایت، بدون دریافت مجوز کتبی از آکادمی خطیر تریدر، به‌جز موارد مجاز قانونی، ممنوع بوده و قابل پیگیری قانونی است.",
-      "© 2026 آکادمی خطیر تریدر | تمامی حقوق محفوظ است.",
-    ],
+    titleKey: "legal.termsTitle",
+    bodyKey: "legal.terms",
+    extraKeys: ["legal.copyright", "legal.rights"],
   },
-  widerruf: { title: "انصراف و محتوای دیجیتال", body: "اطلاعات مربوط به حق انصراف (Widerrufsrecht) و شرایط محتوای دیجیتال طبق قوانین آلمان و اتحادیه اروپا در این بخش تکمیل می‌شود." },
-  risk: { title: "هشدار ریسک مالی", body: "معامله در بازارهای مالی، به‌ویژه با اهرم، با ریسک بالای از دست دادن تمام یا بخشی از سرمایه همراه است. محتوای KHATIRTRADER صرفاً آموزشی است، توصیه سرمایه‌گذاری محسوب نمی‌شود و هیچ تضمینی برای سودآوری ارائه نمی‌دهد. عملکرد گذشته نشان‌دهنده نتایج آینده نیست." },
-};
+  widerruf: { titleKey: "legal.withdrawalTitle", bodyKey: "legal.withdrawal" },
+  risk: { titleKey: "legal.riskTitle", bodyKey: "legal.risk" },
+} as const satisfies Record<
+  string,
+  { title?: string; titleKey?: MessageKey; bodyKey: MessageKey; extraKeys?: readonly MessageKey[] }
+>;
+
+type LegalPage = keyof typeof pages;
+
+function isLegalPage(value: string): value is LegalPage {
+  return value in pages;
+}
 
 export const Route = createFileRoute("/legal/$page")({
   loader: ({ params }) => {
-    const p = pages[params.page];
-    if (!p) throw notFound();
-    return p;
+    if (!isLegalPage(params.page)) throw notFound();
+    return { page: params.page };
   },
   head: ({ loaderData }) => {
-    const t = `${loaderData?.title ?? "اطلاعات حقوقی"} | KHATIRTRADER`;
-    const d = loaderData?.body.slice(0, 150) ?? "اطلاعات حقوقی KHATIRTRADER";
-    return { meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary" }] };
+    const page = loaderData?.page;
+    const fallbackTitle =
+      page === "impressum"
+        ? "Impressum"
+        : page === "datenschutz"
+          ? "Datenschutzerklärung"
+          : "اطلاعات حقوقی";
+    const t = `${fallbackTitle} | KHATIRTRADER`;
+    const d = "اطلاعات حقوقی KHATIRTRADER";
+    return {
+      meta: [
+        { title: t },
+        { name: "description", content: d },
+        { property: "og:title", content: t },
+        { property: "og:description", content: d },
+        { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary" },
+      ],
+    };
   },
   component: Legal,
 });
 
 function Legal() {
-  const p = Route.useLoaderData();
+  const { page } = Route.useLoaderData();
+  const { t } = useI18n();
+  const entry = pages[page];
+  const title = "title" in entry && entry.title ? entry.title : t(entry.titleKey!);
+  useLocalizedHead(title, t(entry.bodyKey).slice(0, 150));
   return (
     <>
-      <PageHeader eyebrow="اطلاعات حقوقی" title={p.title} />
+      <PageHeader eyebrow={t("legal.eyebrow")} title={title} />
       <Container>
         <div className="max-w-3xl space-y-6">
-          <IntegrationNote>پیش‌نویس — این صفحه پیش از انتشار باید با اطلاعات واقعی کسب‌وکار تکمیل و از نظر حقوقی بازبینی شود.</IntegrationNote>
-          <p className="text-muted-foreground">{p.body}</p>
-          {p.extra?.map((text) => (
-            <p key={text} className="text-base leading-8">{text}</p>
-          ))}
+          <IntegrationNote>{t("legal.draft")}</IntegrationNote>
+          <p className="text-muted-foreground">{t(entry.bodyKey)}</p>
+          {"extraKeys" in entry &&
+            entry.extraKeys?.map((key) => (
+              <p key={key} className="text-base leading-8">
+                {t(key)}
+              </p>
+            ))}
         </div>
       </Container>
     </>

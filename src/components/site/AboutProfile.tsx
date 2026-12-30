@@ -6,64 +6,47 @@ import skillPrice from "@/assets/skills/price.png";
 import skillRisk from "@/assets/skills/risk.png";
 import skillMind from "@/assets/skills/mind.png";
 import skillDiscipline from "@/assets/skills/discipline.png";
-import { books, faNum } from "@/lib/books";
+import { books } from "@/lib/books";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 
-type ProseSection = {
-  id: string;
-  title: string;
-  paragraphs?: readonly string[];
-};
-
-const proseSections = [
-  {
-    id: "intro",
-    title: "معرفی",
-    paragraphs: [
-      "معامله‌گر و مدرس بازارهای مالی، فعال از سال ۲۰۱۹ با تمرکز بر معاملات کوتاه‌مدت و اسکالپینگ. مسیر من در بازارهای مالی از سال ۲۰۱۹ شروع شد. در این سال‌ها بیشترین تمرکزم بر معاملات کوتاه‌مدت و اسکالپینگ بوده؛ سبکی که بیش از هر چیز به نظم، سرعت تصمیم‌گیری و مدیریت دقیق ریسک نیاز دارد.",
-    ],
-  },
-  {
-    id: "philosophy",
-    title: "فلسفه آموزشی",
-    paragraphs: [
-      "هدف آکادمی KHATIRTRADER آموزش مهارت است، نه فروش رؤیا. در آموزش‌ها روی قیمت‌خوانی، ساختن برنامه معاملاتی، کنترل ریسک و مهم‌تر از همه، شناخت ذهن معامله‌گر کار می‌کنیم.",
-    ],
-  },
-  { id: "experience", title: "تجربیات معاملاتی" },
-  { id: "courses", title: "دوره‌های آموزشی" },
-  { id: "social", title: "شبکه‌های اجتماعی" },
-] satisfies readonly ProseSection[];
-
-const topics = [
-  { title: "اسکالپینگ", image: skillScalping },
-  { title: "قیمت‌خوانی", image: skillPrice },
-  { title: "مدیریت ریسک", image: skillRisk },
-  { title: "روانشناسی معامله", image: skillMind },
-  { title: "نظم معاملاتی", image: skillDiscipline },
+const topics: { titleKey: MessageKey; image: string }[] = [
+  { titleKey: "profile.scalping", image: skillScalping },
+  { titleKey: "profile.price", image: skillPrice },
+  { titleKey: "profile.risk", image: skillRisk },
+  { titleKey: "profile.mind", image: skillMind },
+  { titleKey: "profile.discipline", image: skillDiscipline },
 ];
 
-const visibleProse = proseSections.filter((section) => (section.paragraphs?.length ?? 0) > 0);
-
 export function AboutProfile({ showBooks = true }: { showBooks?: boolean }) {
-  const intro = visibleProse.find((section) => section.id === "intro");
-  const philosophy = visibleProse.find((section) => section.id === "philosophy");
+  const { t, n } = useI18n();
 
   return (
     <>
-      <section id="intro" className="scroll-mt-40 border-b border-border bg-surface" aria-labelledby="about-heading">
+      <section
+        id="intro"
+        className="scroll-mt-40 border-b border-border bg-surface"
+        aria-labelledby="about-heading"
+      >
         <div className="mx-auto grid max-w-7xl items-start gap-6 px-4 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)] lg:gap-10">
           <div className="order-2 min-w-0 lg:order-1">
             <h1 id="about-heading" className="flex justify-center">
-              <img src={wordmark} alt="KhatirTrader" width={1600} height={533} className="h-auto w-full max-w-md sm:max-w-lg" />
+              <img
+                src={wordmark}
+                alt="KhatirTrader"
+                width={1600}
+                height={533}
+                className="h-auto w-full max-w-md sm:max-w-lg"
+              />
             </h1>
             <div className="mt-4 space-y-4 text-muted-foreground">
-              {intro?.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-              {philosophy?.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              <p>{t("profile.intro")}</p>
+              <p>{t("profile.philosophy")}</p>
             </div>
           </div>
           <img
             src={portrait}
-            alt="خطیر تریدر"
+            alt={t("profile.portrait")}
             width={768}
             height={1024}
             fetchPriority="high"
@@ -72,7 +55,14 @@ export function AboutProfile({ showBooks = true }: { showBooks?: boolean }) {
           />
           <div className="order-3 mx-auto grid w-full max-w-3xl grid-cols-1 justify-items-center gap-3 sm:grid-cols-2 lg:col-span-2 lg:max-w-4xl lg:grid-cols-5">
             {topics.map((topic) => (
-              <img key={topic.title} src={topic.image} alt={topic.title} width={387} height={438} className="h-auto w-full max-w-56 sm:max-w-none" />
+              <img
+                key={topic.titleKey}
+                src={topic.image}
+                alt={t(topic.titleKey)}
+                width={387}
+                height={438}
+                className="h-auto w-full max-w-56 sm:max-w-none"
+              />
             ))}
           </div>
         </div>
@@ -81,7 +71,7 @@ export function AboutProfile({ showBooks = true }: { showBooks?: boolean }) {
       {showBooks && (
         <section id="books" className="scroll-mt-40 border-b border-border">
           <div className="mx-auto max-w-7xl px-4 py-8 sm:py-12">
-            <h2 className="text-xl font-bold text-primary sm:text-2xl">کتاب‌ها و منابع آموزشی</h2>
+            <h2 className="text-xl font-bold text-primary sm:text-2xl">{t("profile.books")}</h2>
             <div className="gold-rule mt-4 w-24" />
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {books.map((book) => (
@@ -91,9 +81,21 @@ export function AboutProfile({ showBooks = true }: { showBooks?: boolean }) {
                   params={{ bookId: book.id }}
                   className="card-lux flex h-full min-w-0 flex-col p-3 no-underline"
                 >
-                  <img src={book.cover} alt="" width={1024} height={1024} loading="lazy" decoding="async" className="aspect-square w-full rounded-lg bg-white object-contain" />
-                  <span className="mt-2 line-clamp-3 break-words text-sm font-bold leading-6">{book.title}</span>
-                  <span className="mt-1 text-xs text-muted-foreground">{faNum(book.pages)} صفحه</span>
+                  <img
+                    src={book.cover}
+                    alt=""
+                    width={1024}
+                    height={1024}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-square w-full rounded-lg bg-white object-contain"
+                  />
+                  <span className="mt-2 line-clamp-3 break-words text-sm font-bold leading-6">
+                    {t(book.titleKey)}
+                  </span>
+                  <span className="mt-1 text-xs text-muted-foreground">
+                    {t("profile.pages", { count: n(book.pages) })}
+                  </span>
                 </Link>
               ))}
             </div>

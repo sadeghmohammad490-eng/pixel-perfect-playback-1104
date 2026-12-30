@@ -35,7 +35,8 @@ export function getSession(): Session | null {
   cachedRaw = raw;
   try {
     const parsed = raw ? (JSON.parse(raw) as Session) : null;
-    cachedSession = parsed?.email && parsed.name ? { name: parsed.name, email: parsed.email } : null;
+    cachedSession =
+      parsed?.email && parsed.name ? { name: parsed.name, email: parsed.email } : null;
   } catch {
     cachedSession = null;
   }
@@ -59,15 +60,25 @@ export function useSession() {
   );
 }
 
+export type AccountErrorCode = "name" | "email" | "password" | "exists" | "credentials";
+
+export class AccountError extends Error {
+  code: AccountErrorCode;
+  constructor(code: AccountErrorCode) {
+    super(code);
+    this.code = code;
+  }
+}
+
 export async function registerAccount(input: { name: string; email: string; password: string }) {
   const name = input.name.trim().replace(/\s+/g, " ");
   const email = input.email.trim().toLowerCase();
   const password = input.password;
-  if (name.length < 2) throw new Error("نام و نام خانوادگی را کامل بنویسید.");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("ایمیل معتبر نیست.");
-  if (password.length < 8) throw new Error("رمز عبور باید حداقل هشت نویسه باشد.");
+  if (name.length < 2) throw new AccountError("name");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new AccountError("email");
+  if (password.length < 8) throw new AccountError("password");
   const accounts = readAccounts();
-  if (accounts.some((account) => account.email === email)) throw new Error("این ایمیل قبلاً ثبت شده است. از بخش ورود استفاده کنید.");
+  if (accounts.some((account) => account.email === email)) throw new AccountError("exists");
   const salt = bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
   const hash = await hashPassword(password, salt);
   accounts.push({ name, email, salt, hash });
@@ -79,7 +90,7 @@ export async function loginAccount(input: { email: string; password: string }) {
   const email = input.email.trim().toLowerCase();
   const account = readAccounts().find((item) => item.email === email);
   const hash = account ? await hashPassword(input.password, account.salt) : "";
-  if (!account || hash !== account.hash) throw new Error("ایمیل یا رمز عبور نادرست است.");
+  if (!account || hash !== account.hash) throw new AccountError("credentials");
   setSession({ name: account.name, email: account.email });
 }
 
@@ -88,7 +99,13 @@ export function logoutAccount() {
 }
 
 async function hashPassword(password: string, saltHex: string) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
   const bits = await crypto.subtle.deriveBits(
     { name: "PBKDF2", salt: hexToBytes(saltHex), iterations: 100_000, hash: "SHA-256" },
     key,
@@ -103,6 +120,7 @@ function bytesToHex(bytes: Uint8Array) {
 
 function hexToBytes(hex: string) {
   const bytes = new Uint8Array(hex.length / 2);
-  for (let index = 0; index < bytes.length; index += 1) bytes[index] = Number.parseInt(hex.slice(index * 2, index * 2 + 2), 16);
+  for (let index = 0; index < bytes.length; index += 1)
+    bytes[index] = Number.parseInt(hex.slice(index * 2, index * 2 + 2), 16);
   return bytes;
 }

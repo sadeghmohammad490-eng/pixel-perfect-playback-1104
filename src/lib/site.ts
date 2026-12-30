@@ -1,28 +1,88 @@
 import {
-  MessageCircleQuestion, PlayCircle, Video, Wrench, BookOpen, ShoppingBag,
-  Award, GraduationCap, LifeBuoy, type LucideIcon,
+  MessageCircleQuestion,
+  PlayCircle,
+  Video,
+  Wrench,
+  BookOpen,
+  ShoppingBag,
+  Award,
+  GraduationCap,
+  LifeBuoy,
+  type LucideIcon,
 } from "lucide-react";
+import type { MessageKey } from "@/lib/i18n/messages";
 
 export type SectionPath =
-  | "/faq" | "/courses" | "/online-sessions" | "/tools" | "/books"
-  | "/shop" | "/students" | "/my-courses" | "/support";
+  | "/faq"
+  | "/courses"
+  | "/online-sessions"
+  | "/tools"
+  | "/books"
+  | "/shop"
+  | "/students"
+  | "/my-courses"
+  | "/support";
 
-export const sections: { to: SectionPath; title: string; desc: string; icon: LucideIcon }[] = [
-  { to: "/faq", title: "سوال و پاسخ", desc: "پرسش‌های پرتکرار و پاسخ‌های بررسی‌شده", icon: MessageCircleQuestion },
-  { to: "/courses", title: "دوره‌های آفلاین", desc: "دوره‌های ضبط‌شده با پیگیری پیشرفت", icon: PlayCircle },
-  { to: "/online-sessions", title: "رفع اشکال آنلاین", desc: "جلسات زنده و هفتگی پرسش و پاسخ", icon: Video },
-  { to: "/tools", title: "ابزارهای ترید", desc: "اندیکاتورها و ابزارهای MetaTrader 5", icon: Wrench },
-  { to: "/books", title: "کتاب", desc: "کتابخانه و انتشارات آموزشی", icon: BookOpen },
-  { to: "/shop", title: "خرید دوره‌ها", desc: "کاتالوگ، قیمت‌ها و سفارش‌ها", icon: ShoppingBag },
-  { to: "/students", title: "دانشجویان موفق", desc: "تجربه‌های واقعی و تأییدشده دانشجویان", icon: Award },
-  { to: "/my-courses", title: "دوره‌های من", desc: "داشبورد شخصی و ادامه یادگیری", icon: GraduationCap },
-  { to: "/support", title: "پشتیبانی و تیکت", desc: "ثبت و پیگیری درخواست پشتیبانی", icon: LifeBuoy },
+export const sections: {
+  to: SectionPath;
+  titleKey: MessageKey;
+  descKey: MessageKey;
+  icon: LucideIcon;
+}[] = [
+  {
+    to: "/faq",
+    titleKey: "section.faq.title",
+    descKey: "section.faq.desc",
+    icon: MessageCircleQuestion,
+  },
+  {
+    to: "/courses",
+    titleKey: "section.courses.title",
+    descKey: "section.courses.desc",
+    icon: PlayCircle,
+  },
+  {
+    to: "/online-sessions",
+    titleKey: "section.sessions.title",
+    descKey: "section.sessions.desc",
+    icon: Video,
+  },
+  { to: "/tools", titleKey: "section.tools.title", descKey: "section.tools.desc", icon: Wrench },
+  { to: "/books", titleKey: "section.books.title", descKey: "section.books.desc", icon: BookOpen },
+  { to: "/shop", titleKey: "section.shop.title", descKey: "section.shop.desc", icon: ShoppingBag },
+  {
+    to: "/students",
+    titleKey: "section.students.title",
+    descKey: "section.students.desc",
+    icon: Award,
+  },
+  {
+    to: "/my-courses",
+    titleKey: "section.myCourses.title",
+    descKey: "section.myCourses.desc",
+    icon: GraduationCap,
+  },
+  {
+    to: "/support",
+    titleKey: "section.support.title",
+    descKey: "section.support.desc",
+    icon: LifeBuoy,
+  },
 ];
 
 export const navGroups = [
-  { label: "آموزش", items: sections.filter((s) => ["/courses", "/online-sessions", "/books"].includes(s.to)) },
-  { label: "منابع", items: sections.filter((s) => ["/tools", "/faq", "/students"].includes(s.to)) },
-  { label: "حساب من", items: sections.filter((s) => ["/my-courses", "/support"].includes(s.to)) },
+  {
+    labelKey: "nav.education" as const,
+    items: sections.filter((s) => ["/courses", "/online-sessions", "/books"].includes(s.to)),
+  },
+  {
+    labelKey: "nav.resources" as const,
+    items: sections.filter((s) => ["/tools", "/faq", "/students"].includes(s.to)),
+  },
+  {
+    labelKey: "nav.account" as const,
+    items: sections.filter((s) => ["/my-courses", "/support"].includes(s.to)),
+  },
 ];
 
 export function pageHead(title: string, description: string) {

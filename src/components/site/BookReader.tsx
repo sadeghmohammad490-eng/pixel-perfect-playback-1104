@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
-import { faNum } from "@/lib/books";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 
 const toolBtn =
   "inline-flex min-h-11 items-center justify-center rounded-lg border border-primary/50 px-3 text-sm text-primary transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40";
@@ -11,6 +17,7 @@ const pageArrow =
   "absolute z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-primary/80 bg-black/70 text-primary shadow-[0_0_16px_color-mix(in_oklab,var(--primary)_55%,transparent)] disabled:cursor-not-allowed disabled:opacity-30";
 
 export function BookReader({ bookId }: { bookId: string }) {
+  const { t, n } = useI18n();
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -43,7 +50,9 @@ export function BookReader({ bookId }: { bookId: string }) {
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
-    const observer = new ResizeObserver(() => setStageSize({ w: stage.clientWidth, h: stage.clientHeight }));
+    const observer = new ResizeObserver(() =>
+      setStageSize({ w: stage.clientWidth, h: stage.clientHeight }),
+    );
     observer.observe(stage);
     setStageSize({ w: stage.clientWidth, h: stage.clientHeight });
     return () => observer.disconnect();
@@ -136,7 +145,9 @@ export function BookReader({ bookId }: { bookId: string }) {
         const base = pdfPage.getViewport({ scale: 1 });
         const availW = Math.max(stage.clientWidth, 1);
         const availH = Math.max(stage.clientHeight, 1);
-        const fit = expanded ? Math.min(availW / base.width, availH / base.height) : availW / base.width;
+        const fit = expanded
+          ? Math.min(availW / base.width, availH / base.height)
+          : availW / base.width;
         const viewport = pdfPage.getViewport({ scale: fit * zoom });
         const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.floor(viewport.width * pixelRatio);
@@ -239,7 +250,7 @@ export function BookReader({ bookId }: { bookId: string }) {
     <section
       id="reader"
       ref={stageRef}
-      aria-label="نمایشگر کتاب"
+      aria-label={t("reader.label")}
       aria-busy={busy}
       className={`book-stage scroll-mt-24 ${expanded ? "is-expanded flex h-dvh w-full flex-col bg-black p-0" : "card-lux p-3 sm:p-5"} ${fillBrowser ? "fixed inset-0 z-[60]" : ""}`}
     >
@@ -252,45 +263,69 @@ export function BookReader({ bookId }: { bookId: string }) {
             else void toggleFullscreen();
           }}
         >
-          {fillBrowser ? "خروج از تمام‌صفحه مرورگر" : "خروج از تمام‌صفحه"}
+          {fillBrowser ? t("reader.exitBrowser") : t("reader.exitFullscreen")}
         </button>
       )}
       <div className="book-tools mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <p className="text-sm text-muted-foreground" aria-live="polite">
-          {status === "loading" && "در حال آماده‌سازی کتاب"}
-          {status === "error" && "نمایش کتاب ممکن نشد"}
-          {status === "ready" && `صفحه ${faNum(page)} از ${faNum(pageCount)}`}
+          {status === "loading" && t("reader.loading")}
+          {status === "error" && t("reader.error")}
+          {status === "ready" && t("reader.pageOf", { page: n(page), total: n(pageCount) })}
         </p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={toolBtn} disabled={busy || page <= 1} onClick={() => setPage((current) => current - 1)}>
-            صفحه قبل
+          <button
+            type="button"
+            className={toolBtn}
+            disabled={busy || page <= 1}
+            onClick={() => setPage((current) => current - 1)}
+          >
+            {t("reader.prev")}
           </button>
-          <button type="button" className={toolBtn} disabled={busy || page >= pageCount} onClick={() => setPage((current) => current + 1)}>
-            صفحه بعد
+          <button
+            type="button"
+            className={toolBtn}
+            disabled={busy || page >= pageCount}
+            onClick={() => setPage((current) => current + 1)}
+          >
+            {t("reader.next")}
           </button>
-          <button type="button" className={toolBtn} disabled={busy || zoom <= 0.7} onClick={() => setZoom((current) => Math.max(0.7, Number((current - 0.2).toFixed(2))))}>
-            کوچک‌نمایی
+          <button
+            type="button"
+            className={toolBtn}
+            disabled={busy || zoom <= 0.7}
+            onClick={() => setZoom((current) => Math.max(0.7, Number((current - 0.2).toFixed(2))))}
+          >
+            {t("reader.zoomOut")}
           </button>
-          <button type="button" className={toolBtn} disabled={busy || zoom >= 2.4} onClick={() => setZoom((current) => Math.min(2.4, Number((current + 0.2).toFixed(2))))}>
-            بزرگ‌نمایی
+          <button
+            type="button"
+            className={toolBtn}
+            disabled={busy || zoom >= 2.4}
+            onClick={() => setZoom((current) => Math.min(2.4, Number((current + 0.2).toFixed(2))))}
+          >
+            {t("reader.zoomIn")}
           </button>
           {canFullscreen && (
             <button type="button" className={toolBtn} onClick={() => void toggleFullscreen()}>
-              {fullscreen ? "خروج از تمام‌صفحه" : "تمام‌صفحه"}
+              {fullscreen ? t("reader.exitFullscreen") : t("reader.fullscreen")}
             </button>
           )}
-          <button type="button" className={toolBtn} onClick={() => setFillBrowser((current) => !current)}>
-            {fillBrowser ? "خروج از تمام‌صفحه مرورگر" : "تمام‌صفحه مرورگر"}
+          <button
+            type="button"
+            className={toolBtn}
+            onClick={() => setFillBrowser((current) => !current)}
+          >
+            {fillBrowser ? t("reader.exitBrowser") : t("reader.browserFullscreen")}
           </button>
           <Link to="/books" className={`${toolBtn} no-underline`}>
-            بازگشت به کتابخانه
+            {t("reader.back")}
           </Link>
         </div>
       </div>
 
       <form className="book-tools mb-4 flex flex-wrap items-center gap-2" onSubmit={goToDraft}>
         <label htmlFor="book-page" className="text-sm text-muted-foreground">
-          برو به صفحه
+          {t("reader.goTo")}
         </label>
         <input
           id="book-page"
@@ -299,10 +334,10 @@ export function BookReader({ bookId }: { bookId: string }) {
           inputMode="numeric"
           dir="ltr"
           className="h-11 w-20 rounded-lg border border-input bg-background px-3 text-center"
-          aria-label="شماره صفحه"
+          aria-label={t("reader.pageNumber")}
         />
         <button type="submit" className={toolBtn} disabled={busy}>
-          برو
+          {t("reader.go")}
         </button>
       </form>
 
@@ -315,12 +350,20 @@ export function BookReader({ bookId }: { bookId: string }) {
           swipeRef.current = null;
         }}
       >
-        {status === "loading" && <p className="px-4 py-16 text-center text-sm text-neutral-600">در حال بارگذاری صفحات</p>}
+        {status === "loading" && (
+          <p className="px-4 py-16 text-center text-sm text-neutral-600">
+            {t("reader.loadingPages")}
+          </p>
+        )}
         {status === "error" && (
           <div className="px-4 py-16 text-center">
-            <p className="text-sm text-neutral-700">بارگذاری کتاب ممکن نشد.</p>
-            <button type="button" className={`${toolBtn} mt-4`} onClick={() => setAttempt((current) => current + 1)}>
-              تلاش دوباره
+            <p className="text-sm text-neutral-700">{t("reader.loadFailed")}</p>
+            <button
+              type="button"
+              className={`${toolBtn} mt-4`}
+              onClick={() => setAttempt((current) => current + 1)}
+            >
+              {t("reader.retry")}
             </button>
           </div>
         )}
@@ -332,7 +375,7 @@ export function BookReader({ bookId }: { bookId: string }) {
                 type="button"
                 className={`${pageArrow} right-3`}
                 style={{ top: expanded ? "50%" : "var(--page-arrow-top, 50%)" }}
-                aria-label="صفحه قبل"
+                aria-label={t("reader.prev")}
                 disabled={page <= 1}
                 onClick={() => turnPage(-1)}
               >
@@ -342,7 +385,7 @@ export function BookReader({ bookId }: { bookId: string }) {
                 type="button"
                 className={`${pageArrow} left-3`}
                 style={{ top: expanded ? "50%" : "var(--page-arrow-top, 50%)" }}
-                aria-label="صفحه بعد"
+                aria-label={t("reader.next")}
                 disabled={page >= pageCount}
                 onClick={() => turnPage(1)}
               >
